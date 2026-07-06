@@ -128,7 +128,8 @@ export const getPedidosByUsuario = asyncHandler(async (req: Request, res: Respon
   if (
     currentUser?.idusuario !== requestedId &&
     currentUser?.rol !== 'admin' &&
-    currentUser?.rol !== 'superAdmin'
+    currentUser?.rol !== 'superAdmin'&&
+    currentUser?.rol !== 'integrante'
   ) {
     throw new HttpError(403, 'No tienes permiso para ver los pedidos de otro usuario');
   }
@@ -149,7 +150,7 @@ export const getPedidosByUsuario = asyncHandler(async (req: Request, res: Respon
 
 export const patchEstadoPedido = asyncHandler(async (req: Request, res: Response) => {
   const rol = req.user?.rol;
-  if (rol !== 'admin' && rol !== 'superAdmin') {
+  if (rol !== 'admin' && rol !== 'superAdmin' && rol !== 'integrante') {
     throw new HttpError(403, 'Solo los administradores pueden cambiar el estado de un pedido');
   }
 
@@ -210,7 +211,7 @@ export const patchPedido = asyncHandler(async (req: Request, res: Response) => {
 
   // Permisos: Solo el dueño del pedido o un admin/superAdmin puede editar
   const currentUser = req.user;
-  const isAdmin = currentUser?.rol === 'admin' || currentUser?.rol === 'superAdmin';
+  const isAdmin = currentUser?.rol === 'admin' || currentUser?.rol === 'superAdmin'|| currentUser?.rol === 'integrante';
 
   if (
     currentUser?.idusuario !== pedido.idusuario &&
@@ -262,7 +263,7 @@ export const deletePedidoHandler = asyncHandler(async (req: Request, res: Respon
 
   // Permisos: Solo el dueño del pedido o un admin/superAdmin puede borrar
   const currentUser = req.user;
-  const isAdmin = currentUser?.rol === 'admin' || currentUser?.rol === 'superAdmin';
+  const isAdmin = currentUser?.rol === 'admin' || currentUser?.rol === 'superAdmin'|| currentUser?.rol === 'integrante';
 
   if (
     currentUser?.idusuario !== pedido.idusuario &&

@@ -48,13 +48,12 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
     throw new HttpError(400, 'La password debe tener al menos 6 caracteres');
   }
 
-  const [existingUser, existingEmail] = await Promise.all([
-    findByUsername(username),
-    findByEmail(email),
+  const [existingUser] = await Promise.all([
+    findByUsername(username)
   ]);
 
   if (existingUser) throw new HttpError(409, 'El nombre de usuario ya existe');
-  if (existingEmail) throw new HttpError(409, 'El correo ya existe');
+ 
 
   const passwordHash = await hashPassword(password);
   const idusuario = await createUser({ username, email, passwordHash, oficina, rol });

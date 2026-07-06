@@ -9,8 +9,8 @@ function required(name: string): string {
 }
 
 export const env = {
-  port: Number(process.env.PORT ?? 3000),
-  frontendUrl: process.env.FRONTEND_URL ?? 'http://localhost:5000',
+  port: Number(process.env.PORT),
+  frontendUrl: process.env.FRONTEND_URL,
   jwtSecret: required('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
   db: {

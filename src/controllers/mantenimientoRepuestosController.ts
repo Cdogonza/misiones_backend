@@ -2,12 +2,11 @@ import type { Request, Response } from 'express';
 import { asyncHandler } from '../utils/asyncHandler';
 import { HttpError } from '../utils/httpError';
 import {
-  addRepuestosToMantenimiento,
-  deleteRepuestosFromMantenimiento,
   getRepuestosByMantenimiento,
-  MantenimientoRepuestoInput
+  MantenimientoRepuestoInput,
+  saveRepuestosAndAdjustStock,
+  removeRepuestosAndRestoreStock
 } from '../db/mantenimientoRepuestosRepo';
-import { updateMantenimientoPresupuesto } from '../db/mantenimientoRepo';
 
 function toPositiveInt(value: unknown, field: string): number {
   const parsed = Number(value);
@@ -35,26 +34,17 @@ export const postMantenimientoRepuestos = asyncHandler(async (req: Request, res:
     throw new HttpError(400, 'repuestos debe ser un array');
   }
 
-  // 1. Limpiar repuestos anteriores si existen (según el requerimiento de permitir edición/limpiar)
-  await deleteRepuestosFromMantenimiento(id);
-
-  // 2. Agregar los nuevos repuestos
-  if (repuestos.length > 0) {
-    await addRepuestosToMantenimiento(id, repuestos);
-  }
-
-  // 3. Actualizar el registro de mantenimiento con el técnico y el total
-  await updateMantenimientoPresupuesto(id, tecnico || '', total?.toString() || '0');
+  // Ejecutar el guardado y ajuste de stock en una sola transacción
+  await saveRepuestosAndAdjustStock(id, repuestos, tecnico, total);
 
   return res.status(201).json({ message: 'Presupuesto guardado con éxito' });
 });
 
 export const removeMantenimientoRepuestos = asyncHandler(async (req: Request, res: Response) => {
   const id = toPositiveInt(req.params.id, 'id');
-  await deleteRepuestosFromMantenimiento(id);
   
-  // También podríamos querer resetear el presupuesto en la tabla mantenimiento
-  await updateMantenimientoPresupuesto(id, '', '0');
+  // Ejecutar la remoción y devolución de stock en una sola transacción
+  await removeRepuestosAndRestoreStock(id);
 
   return res.status(204).send();
 });

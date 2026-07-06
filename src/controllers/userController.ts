@@ -46,10 +46,10 @@ export const updateEmailHandler = asyncHandler(async (req: Request, res: Respons
     const newEmail = assertString(email, 'email');
 
     // Verificar si el email ya existe en otro usuario
-    const existingUser = await findByEmail(newEmail);
-    if (existingUser && existingUser.idusuario !== userId) {
-        throw new HttpError(409, 'El correo electrónico ya está en uso');
-    }
+    //const existingUser = await findByEmail(newEmail);
+   // if (existingUser && existingUser.idusuario !== userId) {
+   //     throw new HttpError(409, 'El correo electrónico ya está en uso');
+   // }
 
     const user = await findById(userId);
     if (!user) throw new HttpError(404, 'Usuario no encontrado');

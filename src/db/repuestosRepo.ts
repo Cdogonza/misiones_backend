@@ -6,6 +6,7 @@ export type RepuestoRow = {
   nombre: string | null;
   descripcion: string | null;
   costo: number | null;
+  stock: number;
 };
 
 export type RepuestoInput = Omit<RepuestoRow, 'idrepuestos'>;
@@ -28,16 +29,16 @@ export async function getRepuestoById(id: number): Promise<RepuestoRow | null> {
 
 export async function createRepuesto(data: RepuestoInput): Promise<number> {
   const [result] = await pool.execute<ResultSetHeader>(
-    'INSERT INTO repuestos (nombre, descripcion, costo) VALUES (?, ?, ?)',
-    [data.nombre, data.descripcion, data.costo]
+    'INSERT INTO repuestos (nombre, descripcion, costo, stock) VALUES (?, ?, ?, ?)',
+    [data.nombre, data.descripcion, data.costo, data.stock ?? 0]
   );
   return result.insertId;
 }
 
 export async function updateRepuesto(id: number, data: RepuestoInput): Promise<boolean> {
   const [result] = await pool.execute<ResultSetHeader>(
-    'UPDATE repuestos SET nombre = ?, descripcion = ?, costo = ? WHERE idrepuestos = ?',
-    [data.nombre, data.descripcion, data.costo, id]
+    'UPDATE repuestos SET nombre = ?, descripcion = ?, costo = ?, stock = ? WHERE idrepuestos = ?',
+    [data.nombre, data.descripcion, data.costo, data.stock ?? 0, id]
   );
   return result.affectedRows > 0;
 }

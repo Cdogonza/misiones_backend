@@ -126,5 +126,6 @@ CREATE TABLE IF NOT EXISTS repuestos (
   nombre VARCHAR(45) NULL,
   descripcion VARCHAR(45) NULL,
   costo DOUBLE NULL,
+  stock INT NOT NULL DEFAULT 0,
   PRIMARY KEY (idrepuestos)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

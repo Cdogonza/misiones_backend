@@ -34,6 +34,16 @@ export const postRepuesto = asyncHandler(async (req: Request, res: Response) => 
   const data = req.body as RepuestoInput;
   if (!data.nombre) throw new HttpError(400, 'El nombre es obligatorio');
   
+  if (data.stock === undefined || data.stock === null) {
+    data.stock = 0;
+  } else {
+    const stockVal = Number(data.stock);
+    if (isNaN(stockVal) || !Number.isInteger(stockVal)) {
+      throw new HttpError(400, 'El stock debe ser un número entero');
+    }
+    data.stock = stockVal;
+  }
+  
   const id = await createRepuesto(data);
   return res.status(201).json({ idrepuestos: id, ...data });
 });
@@ -41,6 +51,16 @@ export const postRepuesto = asyncHandler(async (req: Request, res: Response) => 
 export const putRepuesto = asyncHandler(async (req: Request, res: Response) => {
   const id = toPositiveInt(req.params.id, 'id');
   const data = req.body as RepuestoInput;
+  
+  if (data.stock === undefined || data.stock === null) {
+    data.stock = 0;
+  } else {
+    const stockVal = Number(data.stock);
+    if (isNaN(stockVal) || !Number.isInteger(stockVal)) {
+      throw new HttpError(400, 'El stock debe ser un número entero');
+    }
+    data.stock = stockVal;
+  }
   
   const updated = await updateRepuesto(id, data);
   if (!updated) throw new HttpError(404, 'Repuesto no encontrado');
