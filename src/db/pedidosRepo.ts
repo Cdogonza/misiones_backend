@@ -4,7 +4,7 @@ import { pool } from './pool';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type EstadoPedido = 'pendiente' | 'aprobado' | 'rechazado' | 'entregado' | 'devuelto' | 'borrador';
+export type EstadoPedido = 'pendiente' | 'aprobado' | 'rechazado' | 'entregado' | 'devuelto' | 'borrador' | 'reposicion';
 
 export type PedidoDetalleInput = {
   codigo_componente: number;
@@ -229,7 +229,7 @@ export async function updateEstadoPedido(
 
     // 3) Lógica de stock
     // Definimos qué estados se consideran "stock fuera del depósito" y cuáles "stock devuelto/no usado"
-    const esStockFuera = (e: EstadoPedido) => ['pendiente', 'aprobado', 'entregado'].includes(e);
+    const esStockFuera = (e: EstadoPedido) => ['pendiente', 'aprobado', 'entregado', 'reposicion'].includes(e);
     const esStockDevuelto = (e: EstadoPedido) => ['devuelto', 'rechazado', 'borrador'].includes(e);
 
     const debeRestaurar = esStockFuera(viejoEstado) && esStockDevuelto(nuevoEstado);
@@ -297,8 +297,8 @@ export async function updatePedido(
 
     // 2 & 3 & 4. Solo actualizar items si se proporcionan
     if (config.items !== undefined) {
-      // Restaurar stock de los items antiguos antes de borrarlos (solo si NO era borrador)
-      if (oldStatus !== 'borrador' && oldStatus !== 'rechazado' && oldStatus !== 'devuelto') {
+      // Restaurar stock de los items antiguos antes de borrarlos (solo si NO era borrador, rechazado, devuelto o reposicion)
+      if (oldStatus !== 'borrador' && oldStatus !== 'rechazado' && oldStatus !== 'devuelto' && oldStatus !== 'reposicion') {
         const [oldItems] = await conn.execute(
           'SELECT codigo_componente, cantidad FROM pedidos_detalle WHERE idpedido = ?',
           [idpedido]
@@ -322,7 +322,7 @@ export async function updatePedido(
         );
         
         // Restar stock solo si el NUEVO estado descuenta stock
-        const esStatusFuera = (e: EstadoPedido) => ['pendiente', 'aprobado', 'entregado'].includes(e);
+        const esStatusFuera = (e: EstadoPedido) => ['pendiente', 'aprobado', 'entregado', 'reposicion'].includes(e);
         if (esStatusFuera(newStatus)) {
           await conn.execute(
             'UPDATE componentes SET total = total - ? WHERE codigo_componente = ?',

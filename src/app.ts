@@ -1,4 +1,4 @@
-// debug: trigger reload
+// debug: trigger reload 2
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -12,6 +12,7 @@ import { userRouter } from './routes/userRoutes';
 import { pedidosRouter } from './routes/pedidosRoutes';
 import { mantenimientoRouter } from './routes/mantenimientoRoutes';
 import { repuestosRouter } from './routes/repuestosRoutes';
+import { apoyosRouter } from './routes/apoyosRoutes';
 import { errorHandler } from './middlewares/errorHandler';
 
 import { env } from './config/env';
@@ -38,6 +39,7 @@ app.use('/api/usuarios', userRouter);
 app.use('/api/pedidos', pedidosRouter);
 app.use('/api/mantenimiento', mantenimientoRouter);
 app.use('/api/repuestos', repuestosRouter);
+app.use('/api/apoyos', apoyosRouter);
 
 // 404
 app.use((_req, res) => {

@@ -129,3 +129,14 @@ CREATE TABLE IF NOT EXISTS repuestos (
   stock INT NOT NULL DEFAULT 0,
   PRIMARY KEY (idrepuestos)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Tabla de apoyos
+CREATE TABLE IF NOT EXISTS apoyos (
+  id_apoyo INT NOT NULL AUTO_INCREMENT,
+  fecha_solicitud DATE NOT NULL,
+  unidad_solicitante VARCHAR(255) NOT NULL,
+  motivo TEXT NOT NULL,
+  fecha_coordinacion DATE NULL DEFAULT NULL,
+  realizado TINYINT(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (id_apoyo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

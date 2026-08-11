@@ -19,7 +19,7 @@ import {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const ESTADOS_VALIDOS: EstadoPedido[] = ['pendiente', 'aprobado', 'rechazado', 'entregado', 'devuelto', 'borrador'];
+const ESTADOS_VALIDOS: EstadoPedido[] = ['pendiente', 'aprobado', 'rechazado', 'entregado', 'devuelto', 'borrador', 'reposicion'];
 
 function toPositiveInt(value: unknown, field: string): number {
   const parsed = Number(value);
@@ -222,7 +222,7 @@ export const patchPedido = asyncHandler(async (req: Request, res: Response) => {
 
   // Si no es admin, no puede cambiar el estado a estados restringidos (aprobado, entregado, etc.)
   if (body.estado && !isAdmin) {
-    const restrictedStates: EstadoPedido[] = ['aprobado', 'rechazado', 'entregado', 'devuelto'];
+    const restrictedStates: EstadoPedido[] = ['aprobado', 'rechazado', 'entregado', 'devuelto', 'reposicion'];
     if (restrictedStates.includes(body.estado as any)) {
       throw new HttpError(403, 'No tienes permiso para cambiar el pedido a este estado');
     }
