@@ -13,6 +13,7 @@ import {
   listComponentesByEquipo,
   listComponentesByUnidad,
   updateComponente,
+  searchComponentesByNameWithStock,
   type ComponenteInput,
 } from '../db/componentesRepo';
 import { getUnidadById } from '../db/unidadesRepo';
@@ -183,3 +184,18 @@ export const removeComponente = asyncHandler(async (req: Request, res: Response)
   return res.status(204).send();
 });
 
+export const getCantidadComponentes = asyncHandler(async (req: Request, res: Response) => {
+  const nombre = req.query.nombre;
+  if (!nombre || typeof nombre !== 'string') {
+    throw new HttpError(400, 'Se requiere el parámetro "nombre"');
+  }
+
+  const rows = await searchComponentesByNameWithStock(nombre);
+  const totalCantidad = rows.reduce((sum, row) => sum + (row.total || 0), 0);
+
+  return res.json({
+    nombre_buscado: nombre,
+    cantidad_total: totalCantidad,
+    componentes: rows
+  });
+});

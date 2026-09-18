@@ -15,7 +15,7 @@ export async function listUnidades(): Promise<UnidadRow[]> {
   const [rows] = await pool.execute(
     `SELECT codigo_unidad, unidad, nombre_de_la_unidad, ambito
      FROM unidades
-     ORDER BY codigo_unidad ASC`,
+     ORDER BY nombre_de_la_unidad ASC`,
   );
   return rows as UnidadRow[];
 }

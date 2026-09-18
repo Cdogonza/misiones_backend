@@ -157,4 +157,16 @@ export async function countComponentesByEquipo(codigo_equipo: number): Promise<n
   const typed = rows as Array<{ total: number }>;
   return typed[0]?.total ?? 0;
 }
-
+export async function searchComponentesByNameWithStock(nombre: string): Promise<ComponenteRow[]> {
+  const [rows] = await pool.execute(
+    `SELECT c.codigo_componente, c.codigo_equipo, c.componente, c.serie, c.total, c.codigo_unidad, c.ubicacion, c.estado,
+            c.Nro_alta, c.Nro_baja, c.lugar, c.clasificacion, c.observacion,
+            e.equipo
+     FROM componentes c
+     JOIN equipos e ON c.codigo_equipo = e.codigo_equipo
+     WHERE c.componente LIKE ? AND c.total > 0
+     ORDER BY c.codigo_componente ASC`,
+    [`%${nombre}%`],
+  );
+  return rows as ComponenteRow[];
+}
