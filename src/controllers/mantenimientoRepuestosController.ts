@@ -34,8 +34,14 @@ export const postMantenimientoRepuestos = asyncHandler(async (req: Request, res:
     throw new HttpError(400, 'repuestos debe ser un array');
   }
 
+  // Sanitizar / asegurar atributo moneda en cada repuesto
+  const sanitizedRepuestos = repuestos.map((item) => ({
+    ...item,
+    moneda: item.moneda && ['$U', 'U$S'].includes(item.moneda) ? item.moneda : '$U'
+  }));
+
   // Ejecutar el guardado y ajuste de stock en una sola transacción
-  await saveRepuestosAndAdjustStock(id, repuestos, tecnico, total);
+  await saveRepuestosAndAdjustStock(id, sanitizedRepuestos, tecnico, total);
 
   return res.status(201).json({ message: 'Presupuesto guardado con éxito' });
 });

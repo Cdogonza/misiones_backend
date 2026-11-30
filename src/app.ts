@@ -13,6 +13,7 @@ import { pedidosRouter } from './routes/pedidosRoutes';
 import { mantenimientoRouter } from './routes/mantenimientoRoutes';
 import { repuestosRouter } from './routes/repuestosRoutes';
 import { apoyosRouter } from './routes/apoyosRoutes';
+import { apoyosEquiposRouter } from './routes/apoyosEquiposRoutes';
 import { errorHandler } from './middlewares/errorHandler';
 
 import { env } from './config/env';
@@ -40,6 +41,7 @@ app.use('/api/pedidos', pedidosRouter);
 app.use('/api/mantenimiento', mantenimientoRouter);
 app.use('/api/repuestos', repuestosRouter);
 app.use('/api/apoyos', apoyosRouter);
+app.use('/api/apoyos-equipos', apoyosEquiposRouter);
 
 // 404
 app.use((_req, res) => {

@@ -7,6 +7,7 @@ export type MantenimientoRepuestoRow = {
   id_repuesto: number;
   cantidad: number;
   costo_unitario: number;
+  moneda: string;
   nombre?: string;
   descripcion?: string;
 };
@@ -15,6 +16,7 @@ export type MantenimientoRepuestoInput = {
   id_repuesto: number;
   cantidad: number;
   costo_unitario: number;
+  moneda?: string;
 };
 
 export async function addRepuestosToMantenimiento(id_mantenimiento: number, items: MantenimientoRepuestoInput[]): Promise<void> {
@@ -22,9 +24,10 @@ export async function addRepuestosToMantenimiento(id_mantenimiento: number, item
   try {
     await connection.beginTransaction();
     
-    const query = 'INSERT INTO mantenimiento_repuestos (id_mantenimiento, id_repuesto, cantidad, costo_unitario) VALUES (?, ?, ?, ?)';
+    const query = 'INSERT INTO mantenimiento_repuestos (id_mantenimiento, id_repuesto, cantidad, costo_unitario, moneda) VALUES (?, ?, ?, ?, ?)';
     for (const item of items) {
-      await connection.execute(query, [id_mantenimiento, item.id_repuesto, item.cantidad, item.costo_unitario]);
+      const moneda = item.moneda && ['$U', 'U$S'].includes(item.moneda) ? item.moneda : '$U';
+      await connection.execute(query, [id_mantenimiento, item.id_repuesto, item.cantidad, item.costo_unitario, moneda]);
     }
     
     await connection.commit();
@@ -92,9 +95,10 @@ export async function saveRepuestosAndAdjustStock(
         [newItem.cantidad, newItem.id_repuesto]
       );
 
+      const moneda = newItem.moneda && ['$U', 'U$S'].includes(newItem.moneda) ? newItem.moneda : '$U';
       await connection.execute(
-        'INSERT INTO mantenimiento_repuestos (id_mantenimiento, id_repuesto, cantidad, costo_unitario) VALUES (?, ?, ?, ?)',
-        [id_mantenimiento, newItem.id_repuesto, newItem.cantidad, newItem.costo_unitario]
+        'INSERT INTO mantenimiento_repuestos (id_mantenimiento, id_repuesto, cantidad, costo_unitario, moneda) VALUES (?, ?, ?, ?, ?)',
+        [id_mantenimiento, newItem.id_repuesto, newItem.cantidad, newItem.costo_unitario, moneda]
       );
     }
 

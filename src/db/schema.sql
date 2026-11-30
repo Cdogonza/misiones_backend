@@ -102,6 +102,7 @@ CREATE TABLE IF NOT EXISTS pedidos_detalle (
 CREATE TABLE IF NOT EXISTS mantenimiento (
     id_mantenimiento INT AUTO_INCREMENT PRIMARY KEY,
     fecha_entrada DATE,
+    cantidad INT NULL DEFAULT 1,
     equipo TEXT,
     marca TEXT,
     nro_serie VARCHAR(57),
@@ -109,6 +110,7 @@ CREATE TABLE IF NOT EXISTS mantenimiento (
     entrega VARCHAR(255),
     recibe VARCHAR(255),
     tel_contacto BIGINT,
+    correo_electronico VARCHAR(255) NULL,
     calidad VARCHAR(255),
     desc_inicial TEXT,
     ubicacion VARCHAR(255),
@@ -127,7 +129,29 @@ CREATE TABLE IF NOT EXISTS repuestos (
   descripcion VARCHAR(45) NULL,
   costo DOUBLE NULL,
   stock INT NOT NULL DEFAULT 0,
+  moneda VARCHAR(10) NOT NULL DEFAULT '$U',
   PRIMARY KEY (idrepuestos)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Tabla relacionadora mantenimiento_repuestos
+CREATE TABLE IF NOT EXISTS mantenimiento_repuestos (
+  id_mantenimiento_repuestos INT NOT NULL AUTO_INCREMENT,
+  id_mantenimiento INT NOT NULL,
+  id_repuesto INT NOT NULL,
+  cantidad INT NOT NULL DEFAULT 1,
+  costo_unitario DOUBLE NOT NULL DEFAULT 0,
+  moneda VARCHAR(10) NOT NULL DEFAULT '$U',
+  PRIMARY KEY (id_mantenimiento_repuestos),
+  KEY idx_mr_id_mantenimiento (id_mantenimiento),
+  KEY idx_mr_id_repuesto (id_repuesto),
+  CONSTRAINT fk_mr_mantenimiento
+    FOREIGN KEY (id_mantenimiento) REFERENCES mantenimiento (id_mantenimiento)
+    ON UPDATE CASCADE
+    ON DELETE CASCADE,
+  CONSTRAINT fk_mr_repuestos
+    FOREIGN KEY (id_repuesto) REFERENCES repuestos (idrepuestos)
+    ON UPDATE CASCADE
+    ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Tabla de apoyos
@@ -140,3 +164,37 @@ CREATE TABLE IF NOT EXISTS apoyos (
   realizado TINYINT(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (id_apoyo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Tabla de apoyos equipos (Cabecera)
+CREATE TABLE IF NOT EXISTS apoyos_equipos (
+  id_apoyo_equipo INT NOT NULL AUTO_INCREMENT,
+  unidad VARCHAR(255) NOT NULL,
+  cantidad INT NULL DEFAULT 1,
+  equipo VARCHAR(255) NULL,
+  descripcion TEXT NULL,
+  fecha_inicio DATE NOT NULL,
+  fecha_fin DATE NOT NULL,
+  estado ENUM('pendiente', 'preparado', 'entregado', 'devuelto') NOT NULL DEFAULT 'pendiente',
+  observacion TEXT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_apoyo_equipo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Tabla de ítems de apoyos equipos (Detalle)
+CREATE TABLE IF NOT EXISTS apoyos_equipos_items (
+  id_detalle_equipo INT NOT NULL AUTO_INCREMENT,
+  id_apoyo_equipo INT NOT NULL,
+  equipo VARCHAR(255) NOT NULL,
+  cantidad INT NOT NULL DEFAULT 1,
+  descripcion TEXT NULL,
+  PRIMARY KEY (id_detalle_equipo),
+  KEY idx_aei_id_apoyo_equipo (id_apoyo_equipo),
+  CONSTRAINT fk_aei_apoyos_equipos
+    FOREIGN KEY (id_apoyo_equipo) REFERENCES apoyos_equipos (id_apoyo_equipo)
+    ON UPDATE CASCADE
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+

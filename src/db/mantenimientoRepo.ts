@@ -5,6 +5,7 @@ export type MantenimientoRow = {
   id_mantenimiento: number;
   id_boleta: string | null;
   fecha_entrada: string | null;
+  cantidad: number | null;
   equipo: string | null;
   marca: string | null;
   nro_serie: string | null;
@@ -12,6 +13,7 @@ export type MantenimientoRow = {
   entrega: string | null;
   recibe: string | null;
   tel_contacto: number | null;
+  correo_electronico: string | null;
   calidad: string | null;
   desc_inicial: string | null;
   ubicacion: string | null;
@@ -70,12 +72,12 @@ export async function searchMantenimientos(filters: {
 export async function createMantenimiento(data: MantenimientoInput): Promise<number> {
   const [result] = await pool.execute<ResultSetHeader>(
     `INSERT INTO mantenimiento (
-      id_boleta, fecha_entrada, equipo, marca, nro_serie, procedencia, entrega, recibe, 
-      tel_contacto, calidad, desc_inicial, ubicacion, estado, presupuesto, desc_final, tecnico, fecha_final
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      id_boleta, fecha_entrada, cantidad, equipo, marca, nro_serie, procedencia, entrega, recibe, 
+      tel_contacto, correo_electronico, calidad, desc_inicial, ubicacion, estado, presupuesto, desc_final, tecnico, fecha_final
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      data.id_boleta, data.fecha_entrada, data.equipo, data.marca, data.nro_serie, data.procedencia, 
-      data.entrega, data.recibe, data.tel_contacto, data.calidad, data.desc_inicial, data.ubicacion, 
+      data.id_boleta, data.fecha_entrada, data.cantidad ?? 1, data.equipo, data.marca, data.nro_serie, data.procedencia, 
+      data.entrega, data.recibe, data.tel_contacto, data.correo_electronico ?? null, data.calidad, data.desc_inicial, data.ubicacion, 
       data.estado, data.presupuesto, data.desc_final, data.tecnico, data.fecha_final
     ]
   );

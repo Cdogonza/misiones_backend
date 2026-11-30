@@ -34,6 +34,11 @@ export const postRepuesto = asyncHandler(async (req: Request, res: Response) => 
   const data = req.body as RepuestoInput;
   if (!data.nombre) throw new HttpError(400, 'El nombre es obligatorio');
   
+  if (data.moneda && !['$U', 'U$S'].includes(data.moneda)) {
+    throw new HttpError(400, "La moneda debe ser '$U' o 'U$S'");
+  }
+  data.moneda = data.moneda || '$U';
+
   if (data.stock === undefined || data.stock === null) {
     data.stock = 0;
   } else {
@@ -52,6 +57,11 @@ export const putRepuesto = asyncHandler(async (req: Request, res: Response) => {
   const id = toPositiveInt(req.params.id, 'id');
   const data = req.body as RepuestoInput;
   
+  if (data.moneda && !['$U', 'U$S'].includes(data.moneda)) {
+    throw new HttpError(400, "La moneda debe ser '$U' o 'U$S'");
+  }
+  data.moneda = data.moneda || '$U';
+
   if (data.stock === undefined || data.stock === null) {
     data.stock = 0;
   } else {

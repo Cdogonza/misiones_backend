@@ -9,6 +9,7 @@ async function runTest() {
   // 1. Create a dummy maintenance record
   const idMantenimiento = await createMantenimiento({
     fecha_entrada: '2026-07-05',
+    cantidad: 1,
     equipo: 'Test Equipo',
     marca: 'Test Marca',
     nro_serie: 'SN-TEST-123',
@@ -16,6 +17,7 @@ async function runTest() {
     entrega: 'Test Entrega',
     recibe: 'Test Recibe',
     tel_contacto: 123456789,
+    correo_electronico: 'test@example.com',
     calidad: 'Buena',
     desc_inicial: 'Test Desc Inicial',
     ubicacion: 'SALA I',
