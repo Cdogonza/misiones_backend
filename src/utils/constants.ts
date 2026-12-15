@@ -18,3 +18,20 @@ export const VALORES_OFICINAS = [
 ] as const;
 
 export type Oficina = (typeof VALORES_OFICINAS)[number];
+
+export const OFICINAS_AUTORIZADAS_INSPECCIONES = [
+    'Cte. de Ca.',
+    'Jefe de Seccion Abast.',
+    'Jefe',
+    '2do Jefe',
+    'Jefe de Seccion Mant.',
+    'Inspecciones',
+] as const;
+
+export const OFICINAS_JEFATURA_INFORMES = [
+    'Jefe',
+    '2do Jefe',
+    'Cte. de Ca.',
+    'Jefe de Seccion Abast.',
+    'Jefe de Seccion Mant.',
+] as const;

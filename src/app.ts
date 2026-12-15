@@ -14,6 +14,9 @@ import { mantenimientoRouter } from './routes/mantenimientoRoutes';
 import { repuestosRouter } from './routes/repuestosRoutes';
 import { apoyosRouter } from './routes/apoyosRoutes';
 import { apoyosEquiposRouter } from './routes/apoyosEquiposRoutes';
+import { inspeccionesRouter } from './routes/inspeccionesRoutes';
+import { informesTecnicosRouter } from './routes/informesTecnicosRoutes';
+import { presupuestosRouter } from './routes/presupuestosRoutes';
 import { errorHandler } from './middlewares/errorHandler';
 
 import { env } from './config/env';
@@ -26,7 +29,7 @@ app.use(cors({
   credentials: true,
 }));
 app.use(morgan('dev'));
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 
 app.get('/health', (_req, res) => {
   res.status(200).json({ ok: true });
@@ -42,6 +45,9 @@ app.use('/api/mantenimiento', mantenimientoRouter);
 app.use('/api/repuestos', repuestosRouter);
 app.use('/api/apoyos', apoyosRouter);
 app.use('/api/apoyos-equipos', apoyosEquiposRouter);
+app.use('/api/inspecciones', inspeccionesRouter);
+app.use('/api/informes-tecnicos', informesTecnicosRouter);
+app.use('/api/presupuestos', presupuestosRouter);
 
 // 404
 app.use((_req, res) => {

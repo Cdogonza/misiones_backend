@@ -2,6 +2,8 @@ import type { NextFunction, Request, Response } from 'express';
 
 import { HttpError } from '../utils/httpError';
 import { verifyToken } from '../services/jwtService';
+import { findById } from '../db/usersRepo';
+import { OFICINAS_AUTORIZADAS_INSPECCIONES } from '../utils/constants';
 
 export function requireAuth(req: Request, _res: Response, next: NextFunction) {
   const authHeader = req.header('Authorization');
@@ -31,6 +33,49 @@ export function requireSuperAdmin(req: Request, _res: Response, next: NextFuncti
   }
   next();
 }
+
+export function requireOficinas(
+  oficinasPermitidas: readonly string[],
+  forbiddenMessage: string,
+) {
+  const allowedSet = new Set(oficinasPermitidas.map((o) => o.trim().toLowerCase()));
+
+  return async (req: Request, _res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user?.idusuario;
+      if (!userId) {
+        return next(new HttpError(401, 'Token requerido'));
+      }
+
+      const dbUser = await findById(userId);
+      if (!dbUser) {
+        return next(new HttpError(401, 'Usuario no encontrado'));
+      }
+
+      // Actualizar req.user con el estado actual de la BD
+      req.user = {
+        idusuario: dbUser.idusuario,
+        usuario: dbUser.usuario,
+        oficina: dbUser.oficina,
+        rol: dbUser.rol,
+      };
+
+      const normalizedOficina = (dbUser.oficina ?? '').trim().toLowerCase();
+      if (!allowedSet.has(normalizedOficina)) {
+        return next(new HttpError(403, forbiddenMessage));
+      }
+
+      return next();
+    } catch (err) {
+      return next(err);
+    }
+  };
+}
+
+export const requireInspeccionesWrite = requireOficinas(
+  OFICINAS_AUTORIZADAS_INSPECCIONES,
+  'No tiene permisos para modificar registros de inspecciones.',
+);
 
 export function authMiddleware(req: Request, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
