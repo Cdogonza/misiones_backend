@@ -3,6 +3,7 @@ import { Router } from 'express';
 import {
   getEquipo,
   getEquipos,
+  getRevistaEquipos,
   postEquipo,
   putEquipo,
   removeEquipo,
@@ -14,6 +15,7 @@ export const equiposRouter = Router();
 equiposRouter.use(requireAuth);
 
 equiposRouter.get('/', getEquipos);
+equiposRouter.get('/revista', getRevistaEquipos);
 equiposRouter.get('/:codigo_equipo', getEquipo);
 equiposRouter.post('/', postEquipo);
 equiposRouter.put('/', putEquipo);

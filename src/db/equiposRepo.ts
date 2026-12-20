@@ -86,3 +86,75 @@ export async function listEquiposByUnidad(codigo_unidad: number): Promise<Equipo
   return rows as EquipoRow[];
 }
 
+export type RevistaComponenteRow = {
+  codigo_componente: number;
+  componente: string;
+  serie: string;
+  lugar: string;
+  total: number;
+};
+
+export type RevistaEquipoRow = {
+  codigo_equipo: number;
+  equipo: string;
+  componentes: RevistaComponenteRow[];
+};
+
+type RevistaRawRow = {
+  codigo_equipo: number;
+  equipo: string;
+  codigo_componente: number | null;
+  componente: string;
+  serie: string;
+  lugar: string;
+  total: number;
+};
+
+/** Lista completa de equipos con sus componentes agrupados para la Revista de Depósito. */
+export async function listRevistaEquipos(): Promise<RevistaEquipoRow[]> {
+  const [rows] = await pool.execute(
+    `SELECT
+       e.codigo_equipo,
+       e.equipo,
+       c.codigo_componente,
+       COALESCE(NULLIF(TRIM(c.componente), ''), 'Sin nombre') AS componente,
+       COALESCE(NULLIF(TRIM(c.serie), ''), 'S/N') AS serie,
+       COALESCE(NULLIF(TRIM(c.lugar), ''), '-') AS lugar,
+       COALESCE(c.total, 0) AS total
+     FROM equipos AS e
+     LEFT JOIN componentes AS c
+       ON e.codigo_equipo = c.codigo_equipo
+     ORDER BY
+       e.equipo ASC,
+       e.codigo_equipo ASC,
+       c.codigo_componente ASC`,
+  );
+
+  const grouped = new Map<number, RevistaEquipoRow>();
+
+  for (const row of rows as RevistaRawRow[]) {
+    const codigoEquipo = Number(row.codigo_equipo);
+    let entry = grouped.get(codigoEquipo);
+    if (!entry) {
+      entry = {
+        codigo_equipo: codigoEquipo,
+        equipo: row.equipo,
+        componentes: [],
+      };
+      grouped.set(codigoEquipo, entry);
+    }
+
+    if (row.codigo_componente !== null && row.codigo_componente !== undefined) {
+      entry.componentes.push({
+        codigo_componente: Number(row.codigo_componente),
+        componente: row.componente,
+        serie: row.serie,
+        lugar: row.lugar,
+        total: Number(row.total),
+      });
+    }
+  }
+
+  return Array.from(grouped.values());
+}
+

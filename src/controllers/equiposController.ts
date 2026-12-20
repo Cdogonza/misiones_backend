@@ -9,6 +9,7 @@ import {
   deleteEquipo,
   getEquipoById,
   listEquipos,
+  listRevistaEquipos,
   updateEquipo,
 } from '../db/equiposRepo';
 import { countComponentesByEquipo } from '../db/componentesRepo';
@@ -52,6 +53,11 @@ export const getEquipos = asyncHandler(async (req: Request, res: Response) => {
   }
 
   const rows = await listEquipos();
+  return res.json(rows);
+});
+
+export const getRevistaEquipos = asyncHandler(async (_req: Request, res: Response) => {
+  const rows = await listRevistaEquipos();
   return res.json(rows);
 });
 
